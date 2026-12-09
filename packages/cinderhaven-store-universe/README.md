@@ -24,4 +24,4 @@ from cinderhaven_store_universe import (
 
 All data is seeded (SEED=42) for full reproducibility.
 
-Built by [Lailara LLC](https://lailarallc.com) -- data hygiene and analytics consulting for specialty food brands scaling into national retail.
+Built by [Lailara LLC](https://lailarallc.com): data hygiene and process hygiene.
