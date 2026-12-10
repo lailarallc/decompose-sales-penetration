@@ -27,7 +27,7 @@ from app.constants import (
 )
 
 _WHY = (
-    "Sales are buying households × purchase frequency × spend per trip — the only "
+    "Sales are buying households × purchase frequency × spend per trip, the only "
     "three things that can move them. The waterfall splits the change between your "
     "two periods across exactly those three levers, and the pieces sum to the total "
     "change. The verdict names the lever that did the most work."

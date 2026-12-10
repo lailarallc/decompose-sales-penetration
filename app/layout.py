@@ -58,7 +58,7 @@ _PROJECTION_TIP = (
     "Household penetration, purchase frequency, and spend per trip are measured on "
     "the household panel. Dollar totals and buyer counts are projected to "
     "Cinderhaven's brand scale (~$32.3M retail scan in CY2025; ~$99.1M scanned "
-    "2023–2025). The panel is a synthetic overlay — the warehouse carries "
+    "2023-2025). The panel is a synthetic overlay: the warehouse carries "
     "neither households nor the projection factor."
 )
 
@@ -75,7 +75,7 @@ def _build_as_of_note():
                 title=_PROJECTION_TIP,
             ),
             html.Span(
-                "Synthetic Cinderhaven data — a demonstration of the method from a "
+                "Synthetic Cinderhaven data: a demonstration of the method from a "
                 "representative household panel, not a real brand.",
                 className="synthetic-note",
             ),
@@ -108,7 +108,7 @@ def register_layout():
     app.layout = lailara_frame.wrap(
         inner_layout,
         tool_name="Decompose",
-        footer_note="Household-penetration decomposition for CPG brands — "
+        footer_note="Household-penetration decomposition for CPG brands: "
         "buying households × purchase frequency × spend per trip.",
         no_container=True,
     )

@@ -171,7 +171,7 @@ def which_lever_verdict(wf: Waterfall, threshold: float = DEFAULT_DOMINANCE_THRE
         a, b = ranked[0], ranked[1]
         sentence = (
             f"Sales {moved} {amount} from {wf.period_a} to {wf.period_b}, "
-            f"with no single dominant lever — {_lever_phrase(a, contribs[a])} "
+            f"with no single dominant lever: {_lever_phrase(a, contribs[a])} "
             f"and {_lever_phrase(b, contribs[b])} together."
         )
         headline = "mixed"

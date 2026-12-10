@@ -7,17 +7,17 @@ from dash import html
 # deliberately plain so a CFO reads it without a stats background.
 GLOSSARY = [
     ("Household penetration",
-     "The share of all panel households that bought the brand in a quarter — "
+     "The share of all panel households that bought the brand in a quarter: "
      "raw panel buyers ÷ 5,000 panelists, not a national projection. Meaning "
-     "#3 — the one a distribution or velocity dashboard doesn't show you."),
+     "#3, the one a distribution or velocity dashboard doesn't show you."),
     ("Buying households",
-     "How many distinct households bought at all in the period — the first lever. "
+     "How many distinct households bought at all in the period, the first lever. "
      "The displayed count is projected to brand scale (see 'Projected to brand "
      "scale' below); the raw panel count is much smaller."),
     ("Purchase frequency",
-     "Trips per buying household in the period — how often your buyers came back."),
+     "Trips per buying household in the period: how often your buyers came back."),
     ("Spend per trip",
-     "Dollars per trip — basket size, split into units per trip × price per unit."),
+     "Dollars per trip: basket size, split into units per trip × price per unit."),
     ("New / retained / lapsed",
      "Of this quarter's buyers, who is new vs. kept from last quarter (retained); "
      "lapsed households bought last quarter but not this one."),
@@ -28,9 +28,9 @@ GLOSSARY = [
     ("Projected to brand scale",
      "The panel is a ~5,000-household synthetic sample. Dollar totals and buyer counts "
      "are scaled by one fixed factor to Cinderhaven's brand scale (~$32.3M retail scan "
-     "in CY2025; ~$99.1M scanned 2023–2025). Penetration, frequency, and spend per "
+     "in CY2025; ~$99.1M scanned 2023-2025). Penetration, frequency, and spend per "
      "trip are panel-measured rates and are not scaled. The warehouse carries neither "
-     "households nor the projection factor — panel figures are panel-only."),
+     "households nor the projection factor. Panel figures are panel-only."),
 ]
 
 
