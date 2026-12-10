@@ -15,7 +15,7 @@ app = dash.Dash(
     __name__,
     assets_folder="../assets",
     suppress_callback_exceptions=True,
-    title="Decompose — Which Lever Moved Sales",
+    title="Decompose: Which Lever Moved Sales",
     meta_tags=[
         {"name": "viewport", "content": "width=device-width, initial-scale=1"},
         {

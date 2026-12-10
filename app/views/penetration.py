@@ -27,7 +27,7 @@ from app.constants import (
 
 _WHY = (
     "Household penetration is the share of all panel households that bought you in a "
-    "quarter — the meaning your dashboard usually hides. Sales can rise while "
+    "quarter, the meaning your dashboard usually hides. Sales can rise while "
     "penetration falls if the households who stay are simply spending more. The buyer "
     "flow shows whether you are replacing the households you lose."
 )
@@ -39,7 +39,7 @@ def layout():
             view_heading(
                 "Penetration & buyers",
                 "Household penetration is the share of all panel households that "
-                "bought you in a quarter — the meaning your dashboard isn't showing.",
+                "bought you in a quarter, the meaning your dashboard isn't showing.",
             ),
             dcc.Graph(id="penetration-trend", config=CHART_CONFIG, style={"minHeight": "360px"}),
             html.P(

@@ -34,7 +34,7 @@ def build_filter_bar():
                 [
                     html.Label(
                         "Period A",
-                        title="The earlier period — the 'from' side of the comparison.",
+                        title="The earlier period, the 'from' side of the comparison.",
                     ),
                     dcc.Dropdown(
                         id="filter-period-a",
@@ -51,7 +51,7 @@ def build_filter_bar():
                 [
                     html.Label(
                         "Period B",
-                        title="The later period — the 'to' side of the comparison.",
+                        title="The later period, the 'to' side of the comparison.",
                     ),
                     dcc.Dropdown(
                         id="filter-period-b",
