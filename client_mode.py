@@ -84,6 +84,8 @@ def _count_trips(g: pd.DataFrame) -> int:
     trip_id would collapse all of a household's untagged rows into one trip and
     silently understate frequency and overstate spend per trip.
     """
+    if "trip_id" not in g.columns:
+        return len(g)                            # optional column absent: each row is a trip
     untagged = _untagged_trip_mask(g)
     tagged = g.loc[~untagged, ["household_id", "trip_id"]].drop_duplicates().shape[0]
     return tagged + int(untagged.sum())
@@ -261,10 +263,15 @@ def run(config_path: str, out_dir: str, args, *, final: bool = False) -> dict:
 
     limitations = [f"[transactions] {f.message}"
                    for f in report.findings if f.severity == "warning"]
-    n_untagged = int(_untagged_trip_mask(tx).sum())
-    if "trip_id" in tx.columns and 0 < n_untagged < len(tx):
-        limitations.append(f"[transactions] {n_untagged:,} of {len(tx):,} rows have no trip_id; "
-                           "each was counted as its own trip.")
+    # Disclose untagged trip rows within the two compared periods, the rows behind
+    # the figures in the report. A mapped trip_id column that is blank on every row
+    # is disclosed too: each row then counts as a trip, a material assumption.
+    compared = tx[tx["period"].astype(str).isin([str(period_a), str(period_b)])]
+    n_untagged = int(_untagged_trip_mask(compared).sum())
+    if "trip_id" in tx.columns and n_untagged > 0:
+        limitations.append(f"[transactions] {n_untagged:,} of {len(compared):,} rows in "
+                           f"{period_a} and {period_b} have no trip_id; each was counted "
+                           "as its own trip.")
     if not limitations:
         limitations.append("No warnings — the transaction file passed preflight cleanly.")
 

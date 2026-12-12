@@ -140,7 +140,41 @@ def test_partly_blank_trip_id_is_disclosed_in_report(tmp_path):
     res = client_mode.run(str(cfg), str(tmp_path / "out"), _args(str(tp)))
     assert res["status"] == "ok" and res["reconciles"] is True
     html = Path(res["report"]).read_text(encoding="utf-8")
-    assert "10 of 464 rows have no trip_id" in html
+    assert f"10 of {len(tx):,} rows in 2025-Q1 and 2025-Q2 have no trip_id" in html
+
+
+def test_fully_tagged_trip_id_adds_no_untagged_disclosure(tmp_path):
+    tp = _write(tmp_path)
+    res = client_mode.run(str(_cfg(tmp_path)), str(tmp_path / "out"), _args(str(tp)))
+    html = Path(res["report"]).read_text(encoding="utf-8")
+    assert "have no trip_id" not in html
+
+
+def test_all_blank_trip_id_is_disclosed_and_reconciles(tmp_path):
+    tx = _transactions()
+    tx["trip_id"] = ""
+    tp = _write(tmp_path, tx=tx)
+    res = client_mode.run(str(_cfg(tmp_path)), str(tmp_path / "out"), _args(str(tp)))
+    assert res["status"] == "ok" and res["reconciles"] is True
+    html = Path(res["report"]).read_text(encoding="utf-8")
+    assert f"{len(tx):,} of {len(tx):,} rows in 2025-Q1 and 2025-Q2 have no trip_id" in html
+
+
+def test_absent_trip_id_column_adds_no_untagged_disclosure(tmp_path):
+    tp = _write(tmp_path, tx=_transactions().drop(columns=["trip_id"]))
+    res = client_mode.run(str(_cfg(tmp_path)), str(tmp_path / "out"), _args(str(tp)))
+    assert res["status"] == "ok" and res["reconciles"] is True
+    html = Path(res["report"]).read_text(encoding="utf-8")
+    assert "have no trip_id" not in html
+
+
+def test_same_trip_id_in_two_households_counts_as_two_trips():
+    """The trip key is (household_id, trip_id), not trip_id alone."""
+    tx = pd.DataFrame({"household_id": ["H1", "H2"], "period": ["Q1"] * 2,
+                       "trip_id": ["T1", "T1"], "spend": [2.0, 4.0]})
+    m = client_mode.period_metrics(tx).loc["Q1"]
+    assert m["frequency"] == 1.0
+    assert m["spend_per_trip"] == 3.0
 
 
 def test_unknown_period_errors(tmp_path):
