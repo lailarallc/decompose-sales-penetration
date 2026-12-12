@@ -14,6 +14,7 @@ from app import panel_data
 from app.charts import CHART_CONFIG, economist_layout
 from app.components import view_heading, why_this_matters
 from app.constants import (
+    CANVAS,
     CHICAGO_20,
     FONT_SANS,
     FONT_SERIF,
@@ -72,7 +73,17 @@ def _build_penetration_trend(metrics, period_a, period_b):
             marker=dict(size=8, color=CHICAGO_20),
             text=[f"{v:.0%}" for v in y],
             textposition="top center",
-            textfont=dict(family=FONT_SANS, size=11, color=INK),
+            # Canvas-coloured halo on the two value labels the dashed period lines
+            # (A/B) pass behind, so they stay readable (owner ruling, 2026-12-12:
+            # overlapping, unreadable text fails). Other labels are untouched.
+            textfont=dict(
+                family=FONT_SANS, size=11, color=INK,
+                shadow=[
+                    f"0 0 2px {CANVAS}, 0 0 3px {CANVAS}, 0 0 4px {CANVAS}"
+                    if q in (period_a, period_b) else "none"
+                    for q in x
+                ],
+            ),
             cliponaxis=False,
             hovertemplate="%{x}<br>Penetration %{y:.1%}<extra></extra>",
             name="Penetration",
@@ -109,9 +120,14 @@ def _build_penetration_trend(metrics, period_a, period_b):
     # Mark the two compared periods.
     for label, tag in ((period_a, "A"), (period_b, "B")):
         if label in x:
-            fig.add_vline(x=label, line=dict(color=REFERENCE, width=1.5, dash="dash"))
+            # The line sits below the trace and its labels; the A/B tag sits
+            # wholly above the line's top end instead of centred across it.
+            fig.add_vline(
+                x=label, line=dict(color=REFERENCE, width=1.5, dash="dash"), layer="below",
+            )
             fig.add_annotation(
-                x=label, yref="paper", y=1.02, text=tag, showarrow=False,
+                x=label, yref="paper", y=1.0, yanchor="bottom", yshift=2,
+                text=tag, showarrow=False,
                 font=dict(family=FONT_SANS, size=13, color=REFERENCE),
             )
     return fig
