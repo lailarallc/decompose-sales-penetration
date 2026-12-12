@@ -42,12 +42,12 @@ def layout():
                 "Household penetration is the share of all panel households that "
                 "bought you in a quarter, the meaning your dashboard isn't showing.",
             ),
-            dcc.Graph(id="penetration-trend", config=CHART_CONFIG, style={"minHeight": "360px"}),
+            dcc.Graph(id="penetration-trend", config=CHART_CONFIG, style={"height": "450px"}),
             html.P(
                 "Dashed lines mark the two periods you're comparing.",
                 className="chart-caption",
             ),
-            dcc.Graph(id="buyer-flow", config=CHART_CONFIG, style={"minHeight": "380px"}),
+            dcc.Graph(id="buyer-flow", config=CHART_CONFIG, style={"height": "450px"}),
             html.P(
                 "Above zero: households retained from the prior quarter plus new ones. "
                 "Below zero: households that lapsed.",

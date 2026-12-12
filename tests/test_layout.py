@@ -91,3 +91,36 @@ class TestChartTargets:
     def test_detail_renders_cards_and_table(self):
         ids = _ids(detail.layout())
         assert {"metric-cards", "detail-table"} <= ids
+
+
+def _graphs(component) -> list:
+    """Collect every dcc.Graph in a Dash component tree."""
+    found = []
+
+    def walk(node):
+        if node is None or isinstance(node, str):
+            return
+        if isinstance(node, (list, tuple)):
+            for n in node:
+                walk(n)
+            return
+        if type(node).__name__ == "Graph":
+            found.append(node)
+        walk(getattr(node, "children", None))
+
+    walk(component)
+    return found
+
+
+def test_every_chart_has_a_fixed_height():
+    """A responsive Plotly chart inside a box with only a min-height collapses its
+    plot box to 0px, and the frame's phone rule (overflow-x: auto at 640px and
+    below) then clips the whole chart: phones saw three blank charts (2026-12-12).
+    A fixed height gives the plot box a real size. 450px is the height every
+    chart already drew at, so desktop is unchanged."""
+    graphs = _graphs([penetration.layout(), which_lever.layout()])
+    assert {g.id for g in graphs} == {"penetration-trend", "buyer-flow", "waterfall-chart"}
+    for g in graphs:
+        style = g.style or {}
+        assert style.get("height") == "450px", g.id
+        assert "minHeight" not in style, g.id
