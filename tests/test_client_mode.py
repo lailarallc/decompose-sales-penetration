@@ -33,7 +33,8 @@ def _transactions():
 
 def _write(d: Path, tx=None):
     tx = tx if tx is not None else _transactions()
-    p = d / "transactions.csv"; tx.to_csv(p, index=False)
+    p = d / "transactions.csv"
+    tx.to_csv(p, index=False)
     return p
 
 

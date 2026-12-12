@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from app.decomposition import Waterfall, _shapley_three_factor, which_lever_verdict
 
-
 # Period A: 100 buying hh × 2.0 trips × $10.00/trip = $2,000.
 # Period B: 120 buying hh × 2.2 trips × $10.50/trip = $2,772.  Delta = $772.
 A = (100.0, 2.0, 10.0)

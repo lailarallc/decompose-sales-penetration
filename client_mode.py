@@ -29,8 +29,6 @@ import html
 from pathlib import Path
 
 import pandas as pd
-
-from app.decomposition import Waterfall, _shapley_three_factor, which_lever_verdict
 from lailara_engagement import (
     ColumnSpec,
     PreflightSpec,
@@ -45,6 +43,8 @@ from lailara_engagement import palette as P
 from lailara_engagement.pos import to_frame
 from lailara_engagement.provenance import Provenance
 
+from app.decomposition import Waterfall, _shapley_three_factor, which_lever_verdict
+
 TOOL = "decompose"
 TOOL_VERSION = "1.0"
 
@@ -57,10 +57,13 @@ def _transactions_spec() -> PreflightSpec:
                    description="period label the trip falls in (e.g. 2025-Q2)",
                    spec_ref="INPUT-SPEC §Transactions"),
         ColumnSpec(name="spend", dtype="number", required=True, not_negative=True,
-                   description="dollars spent on the brand in the trip", spec_ref="INPUT-SPEC §Transactions"),
+                   description="dollars spent on the brand in the trip",
+                   spec_ref="INPUT-SPEC §Transactions"),
         ColumnSpec(name="trip_id", dtype="identifier", required=False, allow_blank=True,
-                   description="trip id; if absent, each row is one trip", spec_ref="INPUT-SPEC §Transactions"),
-        ColumnSpec(name="units", dtype="number", required=False, allow_blank=True, not_negative=True,
+                   description="trip id; if absent, each row is one trip",
+                   spec_ref="INPUT-SPEC §Transactions"),
+        ColumnSpec(name="units", dtype="number", required=False, allow_blank=True,
+                   not_negative=True,
                    description="units bought", spec_ref="INPUT-SPEC §Transactions"),
     ])
 
@@ -140,7 +143,8 @@ def _deliverable_html(config, wf: Waterfall, verdict, provenance: Provenance,
     lim = "".join(f"<li>{esc(x)}</li>" for x in limitations)
     return f"""<!doctype html><html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width, initial-scale=1">
-<title>Three-Lever Decomposition — {esc(config.client_name)}</title><style>{_css(draft)}</style></head>
+<title>Three-Lever Decomposition — {esc(config.client_name)}</title>
+<style>{_css(draft)}</style></head>
 <body class="{draft_class.strip()}"><main class=ll-page>
 <header class=ll-header>
   <div class=ll-eyebrow>Lailara LLC · Decompose</div>
@@ -154,7 +158,8 @@ def _deliverable_html(config, wf: Waterfall, verdict, provenance: Provenance,
 </header>
 <section class=ll-banner>
   <div class=ll-score>{esc(verdict['sentence'])}</div>
-  <div>Sales {esc(wf.period_a)} {_fmt_dollars(wf.sales_a)} → {esc(wf.period_b)} {_fmt_dollars(wf.sales_b)}
+  <div>Sales {esc(wf.period_a)} {_fmt_dollars(wf.sales_a)}
+       → {esc(wf.period_b)} {_fmt_dollars(wf.sales_b)}
        · delta {_fmt_dollars(wf.delta)}</div>
   <div class=ll-basis>Basis: exact Shapley attribution — the three levers sum to the
        sales delta ({_fmt_dollars(sum(wf.contributions.values()))} ≈ {_fmt_dollars(wf.delta)}).
@@ -188,9 +193,11 @@ body{{margin:0;background:{P.LL_CANVAS};color:{P.LL_TEXT};font-family:var(--f);l
 .ll-header{{border-bottom:1px solid {P.LL_GRIDLINE};padding-bottom:24px;margin-bottom:24px}}
 .ll-eyebrow{{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:{P.LL_RED};font-weight:600}}
 .ll-title{{font-family:var(--s);font-weight:700;color:{P.LL_INK};font-size:34px;margin:8px 0 16px}}
-.ll-client{{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 24px;font-size:14px}}
+.ll-client{{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+gap:8px 24px;font-size:14px}}
 .ll-k{{display:block;color:{P.LL_TEXT_SEC};font-size:11px;text-transform:uppercase;letter-spacing:.04em}}
-.ll-banner{{border-radius:2px;padding:16px 20px;margin-bottom:32px;background:{P.LL_CHICAGO_SURFACE};color:{P.LL_CHICAGO}}}
+.ll-banner{{border-radius:2px;padding:16px 20px;margin-bottom:32px;
+background:{P.LL_CHICAGO_SURFACE};color:{P.LL_CHICAGO}}}
 .ll-score{{font-family:var(--s);font-weight:700;font-size:20px}}
 .ll-basis{{font-size:12px;color:{P.LL_TEXT_SEC};margin-top:8px}}
 .ll-section{{margin:0 0 32px}}
@@ -207,8 +214,10 @@ padding:20px 24px;border-radius:2px;font-size:13px}}
 .ll-provenance div{{margin-bottom:4px;color:{P.LL_CARD_SUBTITLE}}}
 .ll-provenance strong{{color:{P.LL_CARD_TEXT}}}
 .ll-prov-inputs{{width:100%;border-collapse:collapse;margin-top:8px}}
-.ll-prov-inputs th{{text-align:left;border-bottom:1px solid rgba(255,255,255,.12);padding:4px 8px;color:{P.LL_CARD_MUTED}}}
-.ll-prov-inputs td{{padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.08);color:{P.LL_CARD_SUBTITLE}}}
+.ll-prov-inputs th{{text-align:left;border-bottom:1px solid rgba(255,255,255,.12);
+padding:4px 8px;color:{P.LL_CARD_MUTED}}}
+.ll-prov-inputs td{{padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.08);
+color:{P.LL_CARD_SUBTITLE}}}
 .ll-prov-brand{{margin-top:12px;font-family:var(--s);color:{P.LL_CARD_MUTED}}}
 {draft_css}
 @media print{{body{{background:#fff}}}}
@@ -222,9 +231,11 @@ def run(config_path: str, out_dir: str, args, *, final: bool = False) -> dict:
     if not tx_path:
         raise SystemExit("missing required input: transactions.")
     basis = config.basis or {}
-    period_a, period_b = args.period_a or basis.get("period_a"), args.period_b or basis.get("period_b")
+    period_a = args.period_a or basis.get("period_a")
+    period_b = args.period_b or basis.get("period_b")
 
-    out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
     spec = _transactions_spec()
     read = read_table(tx_path)
     report = run_preflight(read, spec, config)
@@ -248,7 +259,8 @@ def run(config_path: str, out_dir: str, args, *, final: bool = False) -> dict:
     wf = build_waterfall(metrics, str(period_a), str(period_b))
     verdict = which_lever_verdict(wf)
 
-    limitations = [f"[transactions] {f.message}" for f in report.findings if f.severity == "warning"]
+    limitations = [f"[transactions] {f.message}"
+                   for f in report.findings if f.severity == "warning"]
     n_untagged = int(_untagged_trip_mask(tx).sum())
     if "trip_id" in tx.columns and 0 < n_untagged < len(tx):
         limitations.append(f"[transactions] {n_untagged:,} of {len(tx):,} rows have no trip_id; "
@@ -259,8 +271,9 @@ def run(config_path: str, out_dir: str, args, *, final: bool = False) -> dict:
     csv_path = out / "period-metrics.csv"
     metrics.reset_index().to_csv(csv_path, index=False)
     html_path = out / "three-lever-decomposition.html"
-    html_path.write_text(_deliverable_html(config, wf, verdict, provenance, limitations, draft=not final),
-                         encoding="utf-8")
+    html_path.write_text(
+        _deliverable_html(config, wf, verdict, provenance, limitations, draft=not final),
+        encoding="utf-8")
     return {"status": "ok", "delta": round(wf.delta, 2), "reconciles": wf.reconciles,
             "headline_lever": verdict["headline_lever"], "report": str(html_path),
             "metrics_csv": str(csv_path), "n_warnings": report.n_warnings}
@@ -269,9 +282,11 @@ def run(config_path: str, out_dir: str, args, *, final: bool = False) -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="decompose client mode")
     ap.add_argument("--config", required=True)
-    ap.add_argument("--transactions"); ap.add_argument("--period-a", dest="period_a")
+    ap.add_argument("--transactions")
+    ap.add_argument("--period-a", dest="period_a")
     ap.add_argument("--period-b", dest="period_b")
-    ap.add_argument("--out", default="client-output"); ap.add_argument("--final", action="store_true")
+    ap.add_argument("--out", default="client-output")
+    ap.add_argument("--final", action="store_true")
     args = ap.parse_args(argv)
     result = run(args.config, args.out, args, final=args.final)
     if result["status"] == "blocked":
