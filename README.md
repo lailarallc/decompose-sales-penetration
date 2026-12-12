@@ -54,6 +54,13 @@ python wsgi.py    # serves on http://127.0.0.1:8050
 pytest tests packages/cinderhaven-household-panel/tests   # app + panel suites (what CI runs)
 ```
 
+Or with Docker:
+
+```bash
+docker build -t decompose .
+docker run -p 8050:8050 decompose
+```
+
 ## Client mode
 
 `client_mode.py` runs the same three-lever decomposition on a client's
@@ -69,13 +76,6 @@ python client_mode.py --config engagement.yml [--out client-output] [--final]
 CI (`.github/workflows/`) runs the canonical drift gate, the full test suite, the
 demo golden lock and, with the engagement token, the client-mode suite. The Fly
 deploy waits for the drift gate and the golden lock.
-
-Or with Docker:
-
-```bash
-docker build -t decompose .
-docker run -p 8050:8050 decompose
-```
 
 ## Tech stack
 
