@@ -38,8 +38,12 @@ SEED = 42
 # --- Panel data version ------------------------------------------------------
 # Bump when the generated panel changes in a way that would shift downstream
 # figures. 0.2.0: absolute totals from get_period_metrics / get_buyer_flow are now
-# projected to brand scale (see projection.py); rates are unchanged.
-PANEL_VERSION = "0.2.0"
+# projected to brand scale (see projection.py); rates are unchanged. 0.2.1: the
+# projection anchor moved from the retired annual-scan figure to the verified
+# CY2025 canonical $32,323,139.62 (2026-07-29), so k fell from ~166.49 to ~164.07
+# and every projected absolute total moved with it; rates, SEED and raw frames are
+# unchanged.
+PANEL_VERSION = "0.2.1"
 
 # --- Panel size (locked, confirmed with Shawn 2026-07-06) --------------------
 N_HOUSEHOLDS = 5_000
