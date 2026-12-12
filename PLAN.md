@@ -204,6 +204,47 @@ Steps:
 
 ---
 
+## Improvement arc — 2026-12-11 (batch /improve, overdue since 2026-10-21)
+
+**Goal:** Improvement pass: fix client-mode trip counting, gate the deploy, run the
+full suite in CI, version the k re-anchor, bring docs up to date.
+
+**Why this arc, why now:** Scheduled review overdue since 2026-10-21. No owner interview
+(batch run); the 2026-09-23 audit's open items stood in for owner concerns: 1 critical
+(client-mode trip miscount), deploy not gated, k re-anchored without a PANEL_VERSION bump,
+docs lagging the Jul 29 to Sep 5 client-mode and CI work.
+
+**Tasks:**
+- [x] Client mode: each untagged trip row is one trip; absent column handled; disclosure (c3a927f, cc7e058)
+- [x] Fly deploy waits for drift gate + demo golden (927f170)
+- [x] Full app + panel suite runs in CI (`golden.yml` `unit` job) (c60ec0f)
+- [x] PANEL_VERSION 0.2.0 -> 0.2.1 for the k re-anchor (e227ae1)
+- [x] client_mode.py and tests ruff-clean (4706480)
+- [x] README: client mode, CI gates, full test command (be13fdf, 6e8cbec)
+- [x] Required ce-code-review run; confirmed findings fixed
+
+**Out of scope (deferred):**
+- Deploy gate runs only drift + golden, not the full suite: kept to checks already green in
+  CI. Widen after the new `unit` job has run green on GitHub.
+- Client-mode regression tests run only in the token-gated `client-mode.yml`
+  (`client_mode.py` imports `lailara_engagement` at module level). Splitting
+  `period_metrics` into a token-free module would let the unit job run them.
+- The 2026-09-23 audit's other important and nice-to-have items were not itemised in
+  PLAN.md; this pass could not recover them.
+- Literal ids such as "nan" / "N/A" in a client trip_id are treated as real ids (reader
+  gives "" for blanks, so normal input is handled).
+- Blog + work-card copy pass (`docs/launch/`) still awaits Shawn (carried from July).
+
+**Definition of done:**
+- A client file with partly blank, all-blank or absent trip_id yields frequency = trips per
+  buyer with each untagged row counted once, and the report discloses blank rows (tests in
+  `tests/test_client_mode.py`).
+- `fly-deploy.yml` `deploy` job `needs: gates`; `golden.yml` has a `unit` job.
+- `PANEL_VERSION == "0.2.1"` and the panel README k value is ~164.07.
+- Drift gate clean; ruff clean; all CI test commands green locally.
+
+---
+
 ## Arc history
 
 <!-- Archived on arc completion -->
@@ -273,3 +314,14 @@ Steps:
 - **Top concerns:** Client mode silently miscounts trips when trip_id is partly blank or all-null (collapses to one trip per household), so frequency and spend-per-trip are wrong while the waterfall still reconciles. The Fly deploy workflow is not gated on the golden, drift, or client-mode checks. Panel k anchor changed ($32.8M to $32.32M) without a PANEL_VERSION bump, and HANDOFF/PLAN/README lag the Jul 29 to Sep 5 client-mode and CI work.
 - **Action taken:** Audit only — no fixes this session
 - **Next review:** 2026-10-21
+
+### 2026-12-11 — Improvement pass (batch, no owner interview)
+- **Trigger:** scheduled review, overdue since 2026-10-21.
+- **What was reviewed:** workflow files, client_mode.py, CI workflows, panel versioning,
+  README, git hygiene, secrets (gitleaks history + tree), and a multi-persona code review
+  (correctness, testing, maintainability, project standards, Python, learnings).
+- **What was fixed:** client-mode trip miscount (critical) plus the absent-column regression
+  the review caught; deploy gated on drift + golden; full suite in CI; PANEL_VERSION 0.2.1;
+  ruff clean; README client mode + CI. 8 commits of code/docs, 8 new tests.
+- **Deferred:** see the 2026-12-11 arc's Out of scope.
+- **Next review:** 2027-01-08 (active: commits on 2026-12-09 and 2026-12-10).

@@ -31,6 +31,31 @@ through 1440, and nothing scrolls sideways. All CI green. `dash-ag-grid` is stil
 stack (lockfile) the same way. Leftover worktrees: `decompose-sales-penetration-overlaps`
 (its PR #6 is merged; safe to remove), `-improve-2026-12-11` (another session's; leave it).
 
+## 2026-12-11 — Batch /improve (overdue since 2026-10-21)
+
+**Branch / worktree:** `claude/improve-2026-12-11` at
+`C:\Users\mssha\projects\published\decompose-sales-penetration-improve-2026-12-11`
+(from origin/main eb79f65). Local commits only: not pushed, merged or deployed.
+
+**Did:** Fixed the 2026-09-23 audit's critical item: client mode collapsed blank or
+all-null trip_id rows into one trip per household (frequency too low, spend/trip too high,
+waterfall still reconciled). Code review then caught that the first fix crashed on an
+absent trip_id column; fixed and pinned by tests. Gated the Fly deploy on the drift gate +
+demo golden; added a full-suite `unit` CI job; bumped PANEL_VERSION to 0.2.1 for the July
+k re-anchor; made client_mode.py ruff-clean; README now covers client mode and CI.
+
+**State:** CI commands all green locally: drift clean, golden 3 passed, client-mode 13
+passed (was 5), full suite 138 passed (was 130). Ruff clean. Demo figures unchanged.
+Tests need `PYTHONPATH` set to the worktree packages (see FAILURES 2026-12-11).
+
+**Needs you:**
+- Review and merge `claude/improve-2026-12-11`. Pushing main runs the Fly deploy, and this
+  branch changes the deploy workflow itself, so the merge is your call.
+- Blog + work-card copy pass in `docs/launch/` (open since July).
+
+**Next:** After merge, confirm the new `gates` and `unit` jobs go green on GitHub, then
+consider widening the deploy gate to the full suite (PLAN 2026-12-11 Out of scope).
+
 ---
 
 ## 2026-07-27 14:28 — Session close (/wrap): improve + code review + UI review, redeployed

@@ -252,6 +252,45 @@ is reversed, strike it through and add the replacement below — don't delete.
   visible at 375, over several loads (the failure is intermittent).
 - **Do not:** loosen these back to `>=` ranges.
 
+### 2026-12-11 — Client mode counts each untagged trip row as its own trip
+- **Why:** `period_metrics` deduplicated on `(household_id, trip_id)` whenever any
+  trip_id was set, so blank rows collapsed into one trip per household and an all-null
+  column read as the id `"nan"`. Frequency was understated and spend per trip overstated
+  while the waterfall still reconciled (2026-09-23 audit, critical).
+- **Decision:** Tagged rows dedupe on `(household_id, trip_id)`; each null or blank row is
+  one trip (INPUT-SPEC: absent trip_id means each row is one trip); an absent column means
+  every row is a trip. When a mapped trip_id is blank on any row in the two compared
+  periods, the deliverable's Data limitations states how many rows and how they were counted.
+- **Scope:** `client_mode.py` only. The demo app does not use this path; demo figures and
+  the golden are unchanged.
+
+### 2026-12-11 — The Fly deploy waits for the drift gate and the demo golden
+- **Why:** `fly-deploy.yml` deployed every push to main with no gate (2026-09-23 audit).
+- **Decision:** A credential-free `gates` job (drift gate + `tests/test_demo_golden.py`)
+  that `deploy` needs. Client mode is not a gate: it needs `LAILARA_ENGAGEMENT_TOKEN`, and
+  a token expiry must not block a demo deploy. The full suite runs in `golden.yml`'s new
+  `unit` job on push/PR but does not gate the deploy (kept to what was already green in
+  CI; widening the gate is a reversible follow-up).
+- **Scope:** `.github/workflows/`. Takes effect only when merged to main (owner).
+
+### 2026-12-11 — PANEL_VERSION 0.2.1 for the 2026-07-29 projection re-anchor
+- **Why:** The canonical sweep moved the projection anchor to the verified CY2025 retail
+  scan figure, so k fell from ~166.49 to ~164.07 and every projected absolute total moved,
+  but `PANEL_VERSION` stayed 0.2.0. The constants comment requires a bump when downstream
+  figures move.
+- **Decision:** Patch bump to 0.2.1 (no API, SEED or raw-frame change; the move already
+  happened in July). Version, panel pyproject, integration test and panel README updated
+  together. No generated value changes in this commit. Tool #4 vendors its own 0.1.0 copy
+  and is unaffected.
+- **Scope:** `packages/cinderhaven-household-panel`.
+
+### 2026-12-11 — Safe defaults taken for the owner during the batch improve run
+- **Decision:** All work is local commits on `claude/improve-2026-12-11`; nothing pushed,
+  merged or deployed (the deploy-gate and CI changes reach GitHub only when the owner
+  merges). No vendored canon file was edited. The three gitleaks hits (placeholder
+  `postgres://` URLs in CLAUDE.md/DECISIONS.md) were judged placeholders and left in place.
+- **Why:** The batch brief makes merge, deploy, canon and credentials owner-class.
+
 ---
 
 ## Reversed / Superseded
