@@ -65,20 +65,37 @@ def _transactions_spec() -> PreflightSpec:
     ])
 
 
+def _untagged_trip_mask(tx: pd.DataFrame) -> pd.Series:
+    """True where a row carries no trip_id (column absent, null, or blank)."""
+    if "trip_id" not in tx.columns:
+        return pd.Series(True, index=tx.index)
+    tid = tx["trip_id"]
+    return tid.isna() | tid.astype(str).str.strip().eq("")
+
+
+def _count_trips(g: pd.DataFrame) -> int:
+    """Trips in one period: distinct (household_id, trip_id) for tagged rows, plus
+    one trip per untagged row (INPUT-SPEC: absent trip_id => each row is one trip).
+
+    Untagged rows must never be grouped together: deduplicating on a blank/null
+    trip_id would collapse all of a household's untagged rows into one trip and
+    silently understate frequency and overstate spend per trip.
+    """
+    untagged = _untagged_trip_mask(g)
+    tagged = g.loc[~untagged, ["household_id", "trip_id"]].drop_duplicates().shape[0]
+    return tagged + int(untagged.sum())
+
+
 def period_metrics(tx: pd.DataFrame) -> pd.DataFrame:
     """Per-period buying_households, frequency (trips/buyer), spend_per_trip.
 
     Sales = buying_households × frequency × spend_per_trip == total spend, by
     construction — the identity the waterfall reconciles to.
     """
-    has_trip = "trip_id" in tx.columns and tx["trip_id"].astype(str).str.strip().ne("").any()
     rows = []
     for period, g in tx.groupby("period"):
         bh = g["household_id"].nunique()
-        if has_trip:
-            trips = g[["household_id", "trip_id"]].drop_duplicates().shape[0]
-        else:
-            trips = len(g)                       # each row is a trip
+        trips = _count_trips(g)
         spend = float(g["spend"].sum())
         if bh == 0 or trips == 0:
             continue
@@ -232,6 +249,10 @@ def run(config_path: str, out_dir: str, args, *, final: bool = False) -> dict:
     verdict = which_lever_verdict(wf)
 
     limitations = [f"[transactions] {f.message}" for f in report.findings if f.severity == "warning"]
+    n_untagged = int(_untagged_trip_mask(tx).sum())
+    if "trip_id" in tx.columns and 0 < n_untagged < len(tx):
+        limitations.append(f"[transactions] {n_untagged:,} of {len(tx):,} rows have no trip_id; "
+                           "each was counted as its own trip.")
     if not limitations:
         limitations.append("No warnings — the transaction file passed preflight cleanly.")
 
