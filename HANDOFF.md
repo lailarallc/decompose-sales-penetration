@@ -7,6 +7,32 @@ things that didn't work, see FAILURES.md.
 
 ---
 
+## 2026-12-12 — Session close (/wrap): chart-label PRs, blank phone charts fixed, deps pinned
+
+**Started from:** Owner-rulings sweep across the lailarallc tools. Decompose had #5 (wrapped
+titles) live and #6 (label overlaps) waiting for Shawn's word.
+
+**Did:** Merged #6 (85f9900, Fly v25). The page responds at 375 (no long tasks, 13ms max
+timer lag). The live check then found **all three charts blank at 375**. Cause: unpinned
+`plotly>=6.0` resolved to plotly 7.2.0 / plotly.js 4.1.1, which sizes `.svg-container`
+to `height: 100%` of the graph div when the div had a size at first draw. The graph
+divs set only `minHeight`, so the chart sat in a 0px box. The frame's `overflow-x: auto`
+at 640px and below clipped it. It depends on draw timing, so it's intermittent. Spinrate
+pins plotly 6.8.0 (plotly.js 3.6.0), which always uses px, so it isn't affected.
+#7 (957756f, v26) gives all three graphs a fixed `height: 450px`; the shared frame is untouched.
+New test `test_every_chart_has_a_fixed_height`, red on the old code. Live: 5 loads at 375,
+15/15 charts visible. #8 (60580ce, v27) pins `dash==4.5.2` and `plotly==7.2.0`, the versions
+the live machine already ran. Live: 5 loads at 375, 15/15 visible.
+
+**State:** main = 60580ce, deployed on Fly v27 (both machines). Charts are visible at 375
+through 1440, and nothing scrolls sideways. All CI green. `dash-ag-grid` is still unpinned.
+
+**Next:** Nothing open on decompose. Optional: pin `dash-ag-grid` and the rest of the
+stack (lockfile) the same way. Leftover worktrees: `decompose-sales-penetration-overlaps`
+(its PR #6 is merged; safe to remove), `-improve-2026-12-11` (another session's; leave it).
+
+---
+
 ## 2026-07-27 14:28 — Session close (/wrap): improve + code review + UI review, redeployed
 
 **Started from:** Decompose live + public + brand-scale; scheduled improvement review
