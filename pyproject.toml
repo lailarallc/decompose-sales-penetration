@@ -12,8 +12,8 @@ dependencies = [
     "pyarrow>=15.0",              # parquet disk-cache for the generated panel
     "cinderhaven-household-panel>=0.1.0",
     "lailara-palette>=2.1.0",     # vendored design tokens (packages/lailara-palette)
-    "dash>=3.0",
-    "plotly>=6.0",
+    "dash==4.5.2",               # pinned to what is live (2026-12-12): an unpinned
+    "plotly==7.2.0",             # rebuild swapped in a newer plotly.js and blanked the charts on phones
     "dash-ag-grid>=31.0",
     "gunicorn>=21.0",
     "python-dotenv>=1.0",
