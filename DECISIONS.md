@@ -236,6 +236,22 @@ is reversed, strike it through and add the replacement below — don't delete.
 - **Scope:** repo-wide lint. **Do not:** rely on `line-length` alone to enforce width — it
   needs the E rules selected.
 
+### 2026-12-12 — Every dcc.Graph gets a fixed height, never only a minHeight
+- **Why:** plotly.js 4.x sizes a responsive chart's box to 100% of the graph div. A div with only
+  `minHeight` resolves that to 0px. Charts then vanish wherever an ancestor clips overflow,
+  which the shared frame does at 640px and below. Phones saw three blank charts (fixed in #7).
+- **Scope:** all three graphs (`penetration-trend`, `buyer-flow`, `waterfall-chart`) and any new one.
+  Enforced by `tests/test_layout.py::test_every_chart_has_a_fixed_height`.
+- **Do not:** fix this in the shared `lailara-frame.css`. Every tool vendors it, and loosening its
+  phone overflow rule can bring sideways scrolling back elsewhere (Shawn, 2026-12-12).
+
+### 2026-12-12 — dash and plotly are pinned to exact versions
+- **Why:** `dash>=3.0` / `plotly>=6.0` let a rebuild swap in plotly.js 4.x, whose sizing change
+  caused the blank phone charts. Pinned (#8) to the versions already live: `dash==4.5.2`, `plotly==7.2.0`.
+- **Scope:** `pyproject.toml`. An upgrade is its own PR, with a live check that every chart is
+  visible at 375, over several loads (the failure is intermittent).
+- **Do not:** loosen these back to `>=` ranges.
+
 ---
 
 ## Reversed / Superseded

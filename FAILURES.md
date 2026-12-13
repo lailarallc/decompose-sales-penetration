@@ -158,3 +158,19 @@ credential in `cinderhaven-data-platform/.env`, not by touching the DB.
 the DB. Wire this app's `DATABASE_URL` into the synced set from the start.
 
 **Status:** Resolved (pattern). **Tags:** database-url, secrets, desync, cinderhaven
+
+---
+
+### 2026-12-12 — A text-only live check missed three blank charts
+
+**Observed:** The #5 live check measured page width, cut-off text and label overlaps at 375.
+All passed, while all three charts were invisible: each was a 450px chart in a 0px box,
+clipped by the frame's phone overflow rule. Caught only on #6, when a screenshot came back
+blank. The DOM showed the SVG present and unhidden, so DOM checks alone looked fine.
+
+**Do not repeat:** A live check must confirm each chart's box is at least as tall as the chart
+drawn in it (`.js-plotly-plot` height ≥ `.main-svg` height) and take a screenshot. The failure
+depends on draw timing, so check several fresh loads, not one. This is now a standard line in
+the live check for all four chart tools (Shawn, 2026-12-12).
+
+**Status:** Resolved (#7, #8). **Tags:** plotly, live-check, mobile, intermittent, unpinned-deps
