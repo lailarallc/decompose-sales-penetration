@@ -43,7 +43,7 @@ def layout():
                 "more often, or they spend more per trip. This is which one did.",
             ),
             html.Div(id="verdict-headline", className="verdict-headline"),
-            dcc.Graph(id="waterfall-chart", config=CHART_CONFIG, style={"minHeight": "440px"}),
+            dcc.Graph(id="waterfall-chart", config=CHART_CONFIG, style={"height": "450px"}),
             html.P(
                 "Teal raised sales, berry lowered them; navy bars are the period "
                 "totals. Bars sum exactly to the change.",
