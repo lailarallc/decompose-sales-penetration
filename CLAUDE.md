@@ -133,7 +133,7 @@ Decompose.
   at retail scan (CY2025); ~$99M scanned over three years — NOT an annual figure), 50 SKUs,
   5 product lines (AS·PS·SC·DG·SB), 6 retailers. `SEED` locked; reproducibility
   unit-tested. Absolute totals are projected to retail-scan brand scale by the panel
-  package's locked factor k (v0.2.0); rates stay panel-measured. See DECISIONS.md.
+  package's locked factor k (v0.2.1); rates stay panel-measured. See DECISIONS.md.
 - If anything would shift doormath's or the series' locked canonical figures:
   change protocol + canonical-figures impact check + Shawn's explicit approval.
   Do NOT change locked figures silently.

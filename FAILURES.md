@@ -10,6 +10,35 @@ they are not re-discovered here.
 
 ## Entries
 
+### 2026-12-11 — First trip-count fix broke the absent-trip_id path (caught by code review)
+
+**Attempted:** Fixed client mode's blank-trip_id collapse (c3a927f) by splitting rows into
+tagged and untagged inside `_count_trips`.
+
+**Why it didn't work:** `_count_trips` then selected `["household_id", "trip_id"]`
+unconditionally, so a file with no `trip_id` column (allowed by INPUT-SPEC) raised
+`KeyError`. No test sent a file without the column through `run()`. The old code handled it.
+
+**What we tried instead:** `_count_trips` returns `len(g)` when the column is absent
+(cc7e058), and a `run()`-level test now covers the absent column, the fully tagged file and
+the all-blank column.
+
+**Status:** Resolved. **Tags:** client-mode, trip_id, regression, code-review
+
+### 2026-12-11 — Local editable installs point at the shared checkout, not a worktree
+
+**Attempted:** Ran the suite in the improve worktree with a plain `python -m pytest`.
+
+**Why it didn't work:** The editable installs of the three vendored packages point at
+`projects\published\decompose-sales-penetration\packages\...` (the shared checkout), so a
+worktree's panel changes are not what gets imported. `test_version_is_set` fails there
+after the 0.2.1 bump because the shared checkout still says 0.2.0.
+
+**What we tried instead:** Prefix `PYTHONPATH` with the worktree's
+`packages/*/src`, `packages/lailara-palette` and the worktree root. Not a code change.
+
+**Status:** Worked around. **Tags:** editable-install, worktree, pytest
+
 ### 2026-07-27 — pytest couldn't import the panel: editable installs pinned to the deleted `active` path
 
 **Attempted:** Ran `pytest` at session start; all test modules failed to collect with
@@ -84,7 +113,9 @@ either vendor `cinderhaven-store-universe` into `packages/` (like lailara-palett
 install it from a private index. Vendoring duplicates the canonical universe, so it's
 a decision to confirm with Shawn (precedent: lailara-palette was vendored).
 
-**Status:** Open — pre-deploy task. **Tags:** deploy, docker, peer-package, slice-5
+**Status:** Resolved (status updated 2026-12-11): `cinderhaven-store-universe` is vendored at
+`packages/cinderhaven-store-universe/` and the Dockerfile installs it; the app has deployed
+since 2026-07-06. **Tags:** deploy, docker, peer-package, slice-5
 
 ---
 

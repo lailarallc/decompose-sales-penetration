@@ -29,8 +29,6 @@ import html
 from pathlib import Path
 
 import pandas as pd
-
-from app.decomposition import Waterfall, _shapley_three_factor, which_lever_verdict
 from lailara_engagement import (
     ColumnSpec,
     PreflightSpec,
@@ -45,6 +43,8 @@ from lailara_engagement import palette as P
 from lailara_engagement.pos import to_frame
 from lailara_engagement.provenance import Provenance
 
+from app.decomposition import Waterfall, _shapley_three_factor, which_lever_verdict
+
 TOOL = "decompose"
 TOOL_VERSION = "1.0"
 
@@ -57,12 +57,38 @@ def _transactions_spec() -> PreflightSpec:
                    description="period label the trip falls in (e.g. 2025-Q2)",
                    spec_ref="INPUT-SPEC §Transactions"),
         ColumnSpec(name="spend", dtype="number", required=True, not_negative=True,
-                   description="dollars spent on the brand in the trip", spec_ref="INPUT-SPEC §Transactions"),
+                   description="dollars spent on the brand in the trip",
+                   spec_ref="INPUT-SPEC §Transactions"),
         ColumnSpec(name="trip_id", dtype="identifier", required=False, allow_blank=True,
-                   description="trip id; if absent, each row is one trip", spec_ref="INPUT-SPEC §Transactions"),
-        ColumnSpec(name="units", dtype="number", required=False, allow_blank=True, not_negative=True,
+                   description="trip id; if absent, each row is one trip",
+                   spec_ref="INPUT-SPEC §Transactions"),
+        ColumnSpec(name="units", dtype="number", required=False, allow_blank=True,
+                   not_negative=True,
                    description="units bought", spec_ref="INPUT-SPEC §Transactions"),
     ])
+
+
+def _untagged_trip_mask(tx: pd.DataFrame) -> pd.Series:
+    """True where a row carries no trip_id (column absent, null, or blank)."""
+    if "trip_id" not in tx.columns:
+        return pd.Series(True, index=tx.index)
+    tid = tx["trip_id"]
+    return tid.isna() | tid.astype(str).str.strip().eq("")
+
+
+def _count_trips(g: pd.DataFrame) -> int:
+    """Trips in one period: distinct (household_id, trip_id) for tagged rows, plus
+    one trip per untagged row (INPUT-SPEC: absent trip_id => each row is one trip).
+
+    Untagged rows must never be grouped together: deduplicating on a blank/null
+    trip_id would collapse all of a household's untagged rows into one trip and
+    silently understate frequency and overstate spend per trip.
+    """
+    if "trip_id" not in g.columns:
+        return len(g)                            # optional column absent: each row is a trip
+    untagged = _untagged_trip_mask(g)
+    tagged = g.loc[~untagged, ["household_id", "trip_id"]].drop_duplicates().shape[0]
+    return tagged + int(untagged.sum())
 
 
 def period_metrics(tx: pd.DataFrame) -> pd.DataFrame:
@@ -71,14 +97,10 @@ def period_metrics(tx: pd.DataFrame) -> pd.DataFrame:
     Sales = buying_households × frequency × spend_per_trip == total spend, by
     construction — the identity the waterfall reconciles to.
     """
-    has_trip = "trip_id" in tx.columns and tx["trip_id"].astype(str).str.strip().ne("").any()
     rows = []
     for period, g in tx.groupby("period"):
         bh = g["household_id"].nunique()
-        if has_trip:
-            trips = g[["household_id", "trip_id"]].drop_duplicates().shape[0]
-        else:
-            trips = len(g)                       # each row is a trip
+        trips = _count_trips(g)
         spend = float(g["spend"].sum())
         if bh == 0 or trips == 0:
             continue
@@ -123,7 +145,8 @@ def _deliverable_html(config, wf: Waterfall, verdict, provenance: Provenance,
     lim = "".join(f"<li>{esc(x)}</li>" for x in limitations)
     return f"""<!doctype html><html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width, initial-scale=1">
-<title>Three-Lever Decomposition — {esc(config.client_name)}</title><style>{_css(draft)}</style></head>
+<title>Three-Lever Decomposition — {esc(config.client_name)}</title>
+<style>{_css(draft)}</style></head>
 <body class="{draft_class.strip()}"><main class=ll-page>
 <header class=ll-header>
   <div class=ll-eyebrow>Lailara LLC · Decompose</div>
@@ -137,7 +160,8 @@ def _deliverable_html(config, wf: Waterfall, verdict, provenance: Provenance,
 </header>
 <section class=ll-banner>
   <div class=ll-score>{esc(verdict['sentence'])}</div>
-  <div>Sales {esc(wf.period_a)} {_fmt_dollars(wf.sales_a)} → {esc(wf.period_b)} {_fmt_dollars(wf.sales_b)}
+  <div>Sales {esc(wf.period_a)} {_fmt_dollars(wf.sales_a)}
+       → {esc(wf.period_b)} {_fmt_dollars(wf.sales_b)}
        · delta {_fmt_dollars(wf.delta)}</div>
   <div class=ll-basis>Basis: exact Shapley attribution — the three levers sum to the
        sales delta ({_fmt_dollars(sum(wf.contributions.values()))} ≈ {_fmt_dollars(wf.delta)}).
@@ -171,9 +195,11 @@ body{{margin:0;background:{P.LL_CANVAS};color:{P.LL_TEXT};font-family:var(--f);l
 .ll-header{{border-bottom:1px solid {P.LL_GRIDLINE};padding-bottom:24px;margin-bottom:24px}}
 .ll-eyebrow{{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:{P.LL_RED};font-weight:600}}
 .ll-title{{font-family:var(--s);font-weight:700;color:{P.LL_INK};font-size:34px;margin:8px 0 16px}}
-.ll-client{{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 24px;font-size:14px}}
+.ll-client{{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+gap:8px 24px;font-size:14px}}
 .ll-k{{display:block;color:{P.LL_TEXT_SEC};font-size:11px;text-transform:uppercase;letter-spacing:.04em}}
-.ll-banner{{border-radius:2px;padding:16px 20px;margin-bottom:32px;background:{P.LL_CHICAGO_SURFACE};color:{P.LL_CHICAGO}}}
+.ll-banner{{border-radius:2px;padding:16px 20px;margin-bottom:32px;
+background:{P.LL_CHICAGO_SURFACE};color:{P.LL_CHICAGO}}}
 .ll-score{{font-family:var(--s);font-weight:700;font-size:20px}}
 .ll-basis{{font-size:12px;color:{P.LL_TEXT_SEC};margin-top:8px}}
 .ll-section{{margin:0 0 32px}}
@@ -190,8 +216,10 @@ padding:20px 24px;border-radius:2px;font-size:13px}}
 .ll-provenance div{{margin-bottom:4px;color:{P.LL_CARD_SUBTITLE}}}
 .ll-provenance strong{{color:{P.LL_CARD_TEXT}}}
 .ll-prov-inputs{{width:100%;border-collapse:collapse;margin-top:8px}}
-.ll-prov-inputs th{{text-align:left;border-bottom:1px solid rgba(255,255,255,.12);padding:4px 8px;color:{P.LL_CARD_MUTED}}}
-.ll-prov-inputs td{{padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.08);color:{P.LL_CARD_SUBTITLE}}}
+.ll-prov-inputs th{{text-align:left;border-bottom:1px solid rgba(255,255,255,.12);
+padding:4px 8px;color:{P.LL_CARD_MUTED}}}
+.ll-prov-inputs td{{padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.08);
+color:{P.LL_CARD_SUBTITLE}}}
 .ll-prov-brand{{margin-top:12px;font-family:var(--s);color:{P.LL_CARD_MUTED}}}
 {draft_css}
 @media print{{body{{background:#fff}}}}
@@ -205,9 +233,11 @@ def run(config_path: str, out_dir: str, args, *, final: bool = False) -> dict:
     if not tx_path:
         raise SystemExit("missing required input: transactions.")
     basis = config.basis or {}
-    period_a, period_b = args.period_a or basis.get("period_a"), args.period_b or basis.get("period_b")
+    period_a = args.period_a or basis.get("period_a")
+    period_b = args.period_b or basis.get("period_b")
 
-    out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
     spec = _transactions_spec()
     read = read_table(tx_path)
     report = run_preflight(read, spec, config)
@@ -231,15 +261,26 @@ def run(config_path: str, out_dir: str, args, *, final: bool = False) -> dict:
     wf = build_waterfall(metrics, str(period_a), str(period_b))
     verdict = which_lever_verdict(wf)
 
-    limitations = [f"[transactions] {f.message}" for f in report.findings if f.severity == "warning"]
+    limitations = [f"[transactions] {f.message}"
+                   for f in report.findings if f.severity == "warning"]
+    # Disclose untagged trip rows within the two compared periods, the rows behind
+    # the figures in the report. A mapped trip_id column that is blank on every row
+    # is disclosed too: each row then counts as a trip, a material assumption.
+    compared = tx[tx["period"].astype(str).isin([str(period_a), str(period_b)])]
+    n_untagged = int(_untagged_trip_mask(compared).sum())
+    if "trip_id" in tx.columns and n_untagged > 0:
+        limitations.append(f"[transactions] {n_untagged:,} of {len(compared):,} rows in "
+                           f"{period_a} and {period_b} have no trip_id; each was counted "
+                           "as its own trip.")
     if not limitations:
         limitations.append("No warnings — the transaction file passed preflight cleanly.")
 
     csv_path = out / "period-metrics.csv"
     metrics.reset_index().to_csv(csv_path, index=False)
     html_path = out / "three-lever-decomposition.html"
-    html_path.write_text(_deliverable_html(config, wf, verdict, provenance, limitations, draft=not final),
-                         encoding="utf-8")
+    html_path.write_text(
+        _deliverable_html(config, wf, verdict, provenance, limitations, draft=not final),
+        encoding="utf-8")
     return {"status": "ok", "delta": round(wf.delta, 2), "reconciles": wf.reconciles,
             "headline_lever": verdict["headline_lever"], "report": str(html_path),
             "metrics_csv": str(csv_path), "n_warnings": report.n_warnings}
@@ -248,9 +289,11 @@ def run(config_path: str, out_dir: str, args, *, final: bool = False) -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="decompose client mode")
     ap.add_argument("--config", required=True)
-    ap.add_argument("--transactions"); ap.add_argument("--period-a", dest="period_a")
+    ap.add_argument("--transactions")
+    ap.add_argument("--period-a", dest="period_a")
     ap.add_argument("--period-b", dest="period_b")
-    ap.add_argument("--out", default="client-output"); ap.add_argument("--final", action="store_true")
+    ap.add_argument("--out", default="client-output")
+    ap.add_argument("--final", action="store_true")
     args = ap.parse_args(argv)
     result = run(args.config, args.out, args, final=args.final)
     if result["status"] == "blocked":

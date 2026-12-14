@@ -51,7 +51,7 @@ pip install ./packages/lailara-palette \
 pip install -e ".[dev]"
 
 python wsgi.py    # serves on http://127.0.0.1:8050
-pytest            # app suite (charts, views, decomposition, data seam)
+pytest tests packages/cinderhaven-household-panel/tests   # app + panel suites (what CI runs)
 ```
 
 Or with Docker:
@@ -60,6 +60,22 @@ Or with Docker:
 docker build -t decompose .
 docker run -p 8050:8050 decompose
 ```
+
+## Client mode
+
+`client_mode.py` runs the same three-lever decomposition on a client's
+household-panel transaction file and writes a draft-watermarked report to
+`client-output/`. Input columns are defined in [INPUT-SPEC.md](INPUT-SPEC.md); a
+missing required column produces a Data Readiness Report instead of results.
+It needs the private `lailara_engagement` library.
+
+```bash
+python client_mode.py --config engagement.yml [--out client-output] [--final]
+```
+
+CI (`.github/workflows/`) runs the canonical drift gate, the full test suite, the
+demo golden lock and, with the engagement token, the client-mode suite. The Fly
+deploy waits for the drift gate and the golden lock.
 
 ## Tech stack
 
