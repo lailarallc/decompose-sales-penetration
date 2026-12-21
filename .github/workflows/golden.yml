@@ -16,6 +16,9 @@ on:
   workflow_dispatch:
   workflow_call: # the deploy runs this before it ships
 
+permissions:
+  contents: read
+
 jobs:
   golden:
     runs-on: ubuntu-latest
