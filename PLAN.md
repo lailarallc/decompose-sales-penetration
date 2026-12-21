@@ -233,7 +233,7 @@ docs lagging the Jul 29 to Sep 5 client-mode and CI work.
   PLAN.md; this pass could not recover them.
 - Literal ids such as "nan" / "N/A" in a client trip_id are treated as real ids (reader
   gives "" for blanks, so normal input is handled).
-- Blog + work-card copy pass (`docs/launch/`) still awaits Shawn (carried from July).
+- ~~Blog + work-card copy pass (`docs/launch/`)~~ Dropped 2026-12-20 (owner ruling, OPEN-ITEMS 11): the case study and post are live; the July drafts are deleted.
 
 **Definition of done:**
 - A client file with partly blank, all-blank or absent trip_id yields frequency = trips per
