@@ -84,8 +84,8 @@ Decompose.
 
 - No database to run locally — the panel is generated in-process. Run the app with
   `python wsgi.py` (or gunicorn); first boot generates + caches the panel to disk.
-- Docker Desktop is broken here (stale-socket crash loop) — build/deploy via Fly's
-  remote builder, not local Docker.
+- Docker is not installed on this PC (removed 2026-12-23). Fly's remote builder builds the image; run the app
+  locally with `python wsgi.py`.
 - Repo-local `git config credential.helper '!gh auth git-credential'` so `git push`
   auths (already set for this repo).
 
