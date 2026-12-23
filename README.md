@@ -54,12 +54,7 @@ python wsgi.py    # serves on http://127.0.0.1:8050
 pytest tests packages/cinderhaven-household-panel/tests   # app + panel suites (what CI runs)
 ```
 
-Or with Docker:
-
-```bash
-docker build -t decompose .
-docker run -p 8050:8050 decompose
-```
+Fly.io builds the production image from `Dockerfile` on its own servers.
 
 ## Client mode
 
