@@ -380,3 +380,15 @@ with canonical/reproducibility + realism unit tests. See PLAN.md.
 **Next:** Nothing open from this change.
 
 ---
+
+## 2026-12-23 23:06
+
+**What changed:** Voice v3 replaces the Economist style bullet; dark card background is the dark forest #12231d.
+
+**Why:** Shawn approved voice v3 on 2026-12-23; it replaces the Economist voice. The design system moved the dark card to the dark forest on 2026-12-23.
+
+**State:** `CLAUDE.md` only; no code or figure changed. `packages/lailara-palette/lailara_palette/__init__.py` changed; 142 tests pass. The vendored `assets/lailara-frame.css` still has #1a1a1a. Not deployed or released ([skip ci]).
+
+**Next:** Re-vendor the frame CSS so its card background matches.
+
+---
